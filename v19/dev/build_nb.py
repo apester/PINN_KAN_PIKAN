@@ -172,24 +172,27 @@ for j in jobs:
                      rho_net=r['rho_net_final'], rho_fwd=r['rho_fwd_final'], lam=r['lam_final'], alpha_u=r['alpha_u_final']))
 import pandas as pd
 df = pd.DataFrame(rows)
-df.to_csv(run / 'outputs' / 'results_v19.csv', index=False)
-g = df.groupby(['method', 'field', 'noise'])
-tab = g.agg(n=('D_err', 'size'), D_err=('D_err', 'mean'), baseline=('base', 'mean'), H1=('h1', 'mean'),
-            rho_net=('rho_net', 'mean'), rho_fwd=('rho_fwd', 'mean'))
-tab['ratio_to_base'] = g.apply(lambda x: float(np.exp(np.mean(np.log(x['D_err'] / x['base'])))))
-tab['better_than_base'] = g.apply(lambda x: int((x['D_err'] < x['base']).sum()))
-pd.set_option('display.width', 200); pd.set_option('display.max_columns', None); print(tab.round(3))
-decision = {}
-for m in sorted(df['method'].unique()):
-    t = tab.loc[m]
-    try:
-        hi = all(t.loc[(f, 0.1), 'D_err'] < t.loc[(f, 0.1), 'baseline'] for f in ('F3', 'F4'))
-        lo = all(t.loc[(f, 0.01), 'D_err'] <= 1.2 * t.loc[(f, 0.01), 'baseline'] for f in ('F3', 'F4'))
-        decision[m] = dict(high_noise_better=bool(hi), low_noise_within_20pct=bool(lo), passes=bool(hi and lo))
-    except KeyError:
-        decision[m] = dict(passes=None, note='incomplete: needs F3 and F4 at 1 % and 10 % noise')
-(run / 'outputs' / 'pilot_decision.json').write_text(json.dumps(decision, indent=1))
-print(json.dumps(decision, indent=1))
+ANALYSE = not df.empty
+if not ANALYSE: print('No finished v19 runs yet: the analysis runs once results exist.')
+if ANALYSE:
+    df.to_csv(run / 'outputs' / 'results_v19.csv', index=False)
+    g = df.groupby(['method', 'field', 'noise'])
+    tab = g.agg(n=('D_err', 'size'), D_err=('D_err', 'mean'), baseline=('base', 'mean'), H1=('h1', 'mean'),
+                rho_net=('rho_net', 'mean'), rho_fwd=('rho_fwd', 'mean'))
+    tab['ratio_to_base'] = g.apply(lambda x: float(np.exp(np.mean(np.log(x['D_err'] / x['base'])))))
+    tab['better_than_base'] = g.apply(lambda x: int((x['D_err'] < x['base']).sum()))
+    pd.set_option('display.width', 200); pd.set_option('display.max_columns', None); print(tab.round(3))
+    decision = {}
+    for m in sorted(df['method'].unique()):
+        t = tab.loc[m]
+        try:
+            hi = all(t.loc[(f, 0.1), 'D_err'] < t.loc[(f, 0.1), 'baseline'] for f in ('F3', 'F4'))
+            lo = all(t.loc[(f, 0.01), 'D_err'] <= 1.2 * t.loc[(f, 0.01), 'baseline'] for f in ('F3', 'F4'))
+            decision[m] = dict(high_noise_better=bool(hi), low_noise_within_20pct=bool(lo), passes=bool(hi and lo))
+        except KeyError:
+            decision[m] = dict(passes=None, note='incomplete: needs F3 and F4 at 1 % and 10 % noise')
+    (run / 'outputs' / 'pilot_decision.json').write_text(json.dumps(decision, indent=1))
+    print(json.dumps(decision, indent=1))
 '''
 def cell(src, kind='code'):
     lines = src.splitlines(keepends=True)
