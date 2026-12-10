@@ -1,4 +1,6 @@
-import sys; sys.path.insert(0,'.'); from darcy import *
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+import sys; sys.path.insert(0, str(HERE)); from darcy import *
 import json
 FN=['F1','F2','F3','F4']
 def observations(f, eta, seed, ref):
@@ -34,4 +36,4 @@ for f in FIELDS:
 for f in FIELDS:
     for e in (1,2):
         xc,P,Q,_=ref[(f,e)]; c=at(xc,P,SX,SY); print(f,e,'rms p %.3f  Q %.4f'%(np.sqrt(np.mean(c**2)),Q))
-json.dump(res,open('data_check.json','w'),indent=1)
+json.dump(res,open(HERE/'data_check.json','w'),indent=1)

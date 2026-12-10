@@ -1,5 +1,9 @@
+import sys
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent)); from pikan_paths import pikan_root, results_dir
 import json, numpy as np
-R='/mnt/user-data/uploads/Pikan/v10/results/'
+R=str(results_dir())+'/'
 def load(m,f,n,s): return json.load(open(f'{R}{m}_{f}_n{n}_s100_seed{s}.json'))
 for f in ('F3','F4'):
   for n,S in (('0.01',range(3)),('0.05',range(7)),('0.1',range(7))):

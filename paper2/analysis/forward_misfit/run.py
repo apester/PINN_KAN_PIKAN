@@ -1,4 +1,8 @@
-import sys; sys.path.insert(0,"/home/claude/fwd")
+import sys
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent)); from pikan_paths import pikan_root, results_dir
+sys.path.insert(0, str(HERE))
 from rho import *
 rows=[]
 for f in ('F3','F4'):
@@ -14,7 +18,7 @@ for f in ('F3','F4'):
       if h:
           p=h['path']; ok=[i for i,x in enumerate(p) if x['chi2']<=1.0]; rh=p[ok[0] if ok else int(np.argmin([x['chi2'] for x in p]))]['chi2']
       rows.append(dict(field=f,noise=n,seed=s,D_err=derr,D_err_json=r['D_err'],rho_net=rn,rho_fwd=rf,rho_h1=rh))
-json.dump(rows,open('rho_rows.json','w'),indent=1)
+json.dump(rows,open(HERE/'rho_rows.json','w'),indent=1)
 import collections
 for f in ('F3','F4'):
   for n in (0.01,0.05,0.1):

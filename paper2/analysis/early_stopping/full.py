@@ -1,6 +1,10 @@
+import sys
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent)); from pikan_paths import pikan_root, results_dir
 import json, numpy as np
 from scipy import stats
-exec(open('/home/claude/es/stop2.py').read().split('import sys')[0])
+sys.path.insert(0, str(HERE)); from stop2 import load, net_stop
 def cls_dp(r, tau=1.0):
     p=r['path']; ok=[i for i,x in enumerate(p) if x['chi2']<=tau]
     return p[ok[0] if ok else int(np.argmin([x['chi2'] for x in p]))]['D_err']

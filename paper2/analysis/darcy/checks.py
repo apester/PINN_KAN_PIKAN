@@ -1,4 +1,6 @@
-import sys; sys.path.insert(0,'.'); from darcy import *
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+import sys; sys.path.insert(0, str(HERE)); from darcy import *
 import json
 out={}
 sol={}
@@ -28,4 +30,4 @@ for f in FIELDS:
     print(f,'min angle %.1f deg (interior %.1f), 1%% quantile %.1f, median %.1f | min |grad p| exp1 %.3f exp2 %.3f (uniform k: 0.5) | min det %.3f'%(
         ang.min(),ang[I].min(),np.percentile(ang,1),np.median(ang),n1.min(),n2.min(),det_rel.min()))
     out[f'{f}_angle']=dict(min=float(ang.min()),min_inner=float(ang[I].min()),p1=float(np.percentile(ang,1)),median=float(np.median(ang)),gmin1=float(n1.min()),gmin2=float(n2.min()),detmin=float(det_rel.min()))
-json.dump(out,open('checks.json','w'),indent=1)
+json.dump(out,open(HERE/'checks.json','w'),indent=1)

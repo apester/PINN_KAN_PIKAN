@@ -1,8 +1,12 @@
+import sys
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent)); from pikan_paths import pikan_root, results_dir
 import sys, json, numpy as np
-sys.path.insert(0,'/home/claude/fwd'); import libnp as V
+sys.path.insert(0, str(HERE)); import libnp as V
 from scipy.interpolate import RegularGridInterpolator as RGI
-V.load_setup('/mnt/user-data/uploads/Pikan/v10/setup.npz')
-R='/mnt/user-data/uploads/Pikan/v10/results/'
+V.load_setup(str(pikan_root() / 'v10' / 'setup.npz'))
+R=str(results_dir())+'/'
 xe=np.linspace(0,2,81)
 def fwd_obs(Dg, N=160):
     f=RGI((xe,xe),Dg)          # Dg indexed [y,x] (meshgrid 'xy')

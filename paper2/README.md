@@ -12,8 +12,11 @@ Sections 1–5 drafted; Sections 6–8 wait for the v19 runs.
 The paper outline (Word export of the Claude doc).
 
 ## analysis/  (CPU only, no new training)
-All scripts read the saved results of the companion study from `Colab/Pikan/v10/results` (paths in the scripts point to a
-local copy of that folder; adjust `R`/`SETUP` at the top).
+The scripts read the saved results of the companion study from `Colab/Pikan/v10/results` and find that folder themselves
+(`pikan_paths.py`): by default it is the `Colab/Pikan` folder that contains this `paper2` folder, so they run unchanged from
+Google Drive on the Mac or in Colab (`python paper2/analysis/early_stopping/stop2.py "range(7)"`). From a GitHub clone set
+`PIKAN_ROOT` to your `Colab/Pikan` folder. Outputs (`*.json`, images) are written next to each script. The `darcy` scripts need
+no data.
 
 | Folder | What | Used in |
 |---|---|---|

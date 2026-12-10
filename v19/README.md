@@ -10,5 +10,6 @@
   * `+LD` optional: +L plus a fixed penalty on log D
 * `dev/` — `build_nb.py` (generates the notebook), `test_cpu.py` (all methods, 60 steps on CPU), `test_resume.py`
   (interrupt and resume, also inside stage 2), `run_nb.py` (runs the notebook cells in QUICK_TEST mode).
+  The tests find `Colab/Pikan` themselves (the folder containing `v19`); from a GitHub clone set `PIKAN_ROOT`.
 
 Tested on CPU on 10 Dec 2026 (all four methods, resume, notebook end to end, configuration guard). Not yet run on a GPU.
