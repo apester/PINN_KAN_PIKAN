@@ -31,6 +31,7 @@ import torch
 QUICK_TEST = False           # True: tiny end-to-end check (CPU is fine), results in Colab/Pikan/v19_quicktest
 METHODS    = ['L', 'U', '2S'] # pilot; 'LD' is the optional method of Section 5.5
 SEEDS      = [0, 1, 2]        # pilot; afterwards [3, 4, 5, 6] for the methods that passed
+NOISES     = [0.10, 0.01, 0.05] # noise levels this session runs (to split jobs between platforms)
 K_WORKERS  = None             # None: from GPU memory (max 3)
 
 device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
@@ -107,15 +108,17 @@ for k in ('L', 'U', 'S2'):
 for k, v in steps.items(): print(f'  {k:16s}: {v:6d} steps' + (f' (stage 1: {s1}, stage 2: {s2})' if k.endswith('2S') else ''))
 
 jobs = W.make_jobs(modes=METHODS, seeds=SEEDS) if not QUICK_TEST else \\
-       W.make_jobs(modes=METHODS + ['LD'], fields=('F3',), seeds=(0,), noises=(0.10,))
+       W.make_jobs(modes=METHODS + ['LD'], fields=('F3',), seeds=(0,), noises=(0.10, 0.01))
 manifest = run / 'code' / 'config.json'
 cfg.update(steps=steps, steps1={f'{W.BASE}+2S': s1})
 if manifest.exists():                           # the settings may not change; new jobs may only be added
     old = json.loads(manifest.read_text())
-    if {k: v for k, v in old.items() if k != 'jobs'} != {k: v for k, v in json.loads(json.dumps(cfg)).items() if k != 'jobs'}:
+    if {k: v for k, v in old.items() if k not in ('jobs', 'jobs_all')} != {k: v for k, v in json.loads(json.dumps(cfg)).items() if k not in ('jobs', 'jobs_all')}:
         raise ValueError(f'Existing v19 configuration differs: {manifest}')
-    jobs = old['jobs'] + [j for j in jobs if j not in old['jobs']]
-cfg['jobs'] = jobs
+    jobs = old.get('jobs_all', old['jobs']) + [j for j in jobs if j not in old.get('jobs_all', old['jobs'])]
+all_jobs = jobs                                  # every job of this run folder (kept for the analysis)
+jobs = [j for j in all_jobs if any(abs(j['noise'] - nz) < 1e-12 for nz in NOISES)]   # this session's jobs
+cfg['jobs'] = jobs; cfg['jobs_all'] = all_jobs
 manifest.write_text(json.dumps(cfg, indent=2) + '\\n')
 (run / 'code' / 'worker19.py').write_text(W.WORKER_SRC)
 todo = [j for j in jobs if not (run / 'results' / (W.job_key(j) + '.json')).exists()]
@@ -162,7 +165,7 @@ def h1_dp(r, tau=1.0):
     p = r['path']; ok = [i for i, x in enumerate(p) if x['chi2'] <= tau]
     return p[ok[0] if ok else int(np.argmin([x['chi2'] for x in p]))]['D_err']
 rows = []
-for j in jobs:
+for j in all_jobs:
     r = load(run / 'results' / (W.job_key(j) + '.json'))
     if r is None: continue
     key = f"{j['field']}_n{j['noise']}_s{j['nsens']}_seed{j['seed']}"
