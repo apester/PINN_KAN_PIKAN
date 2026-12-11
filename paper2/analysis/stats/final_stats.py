@@ -8,7 +8,9 @@ Confirmatory families, Holm-adjusted within each family (Section 5.7):
   A  each method vs the unregularised KAN at 10 % noise, F3 and F4
   B  each method vs H1 inversion           at 10 % noise, F3 and F4
   C  each method vs the unregularised KAN at  1 % noise, F3 and F4
-Everything else (5 % noise, Darcy) is reported as exploratory, unadjusted.
+Only methods that pass the pilot rule (Section 5.7, decided on seeds 0-2) enter A-C: pass them with --methods.
+With 7 seeds the smallest two-sided p is 2/128, so a family of m contrasts can reach 5 % after Holm only if m <= 3.
+Failing methods and everything else (5 % noise, Darcy) are reported as exploratory, unadjusted.
 
 Usage:
   python final_stats.py --v19 <v19/results> --v10 <v10/results> --out <folder> [--methods L U 2S LD]
