@@ -9,4 +9,9 @@
 * `dev/test_cpu20.py` — analytic checks (residual, gradients, Neumann term, flow rates), the observations, a forward-misfit
   check, a short run of every method and a resume inside stage 2.
 
-Tested on CPU on 10 Dec 2026. No notebook yet and not run on a GPU; the step budget must be measured on the GPU first.
+* `../PINN_KAN_PIKAN_v20_darcy_kaggle.ipynb` — Kaggle notebook (built by `dev/build_nb20.py` from `code/`): the library and the
+  solver are embedded and checked by SHA-256; `pikan_v10_lib.py` comes from the Kaggle dataset of v19. Set `METHODS` to the
+  methods that passed the advection-diffusion pilot. Same stop/resume scheme as the v19 Kaggle notebook.
+
+Library tested on CPU on 10 Dec 2026; notebook tested end to end on CPU (quick test, stop at a deadline and resume) on
+11 Dec 2026. Not yet run on a GPU.
