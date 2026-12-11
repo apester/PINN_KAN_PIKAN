@@ -6,9 +6,6 @@
 \usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
 \usepackage{orcidlink}
-\usepackage{pgfplots}
-\usepgfplotslibrary{groupplots}
-\pgfplotsset{compat=1.18}
 
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 \newcommand{\D}{D(x,y)}
@@ -57,7 +54,7 @@ Identifying a spatially varying coefficient in a partial differential equation f
 
 Physics-informed neural networks (PINNs) \cite{Raissi2019PINN,Karniadakis2021PIML} take a different route. The solution $u$ and the unknown coefficient are both represented by networks and trained together. The loss combines the misfit to the measurements with the residual of the PDE at collocation points, so the equation acts as a soft constraint rather than being solved exactly. This approach is mesh-free and easy to set up for inverse problems, and it is often described as robust to noise because the PDE residual is expected to act as a regulariser. Kolmogorov--Arnold networks (KANs) \cite{Liu2024KAN} have recently been used in the same framework as physics-informed KANs \cite{Shukla2024KAN}. They replace the fixed activations of a multilayer perceptron with learnable univariate functions on a grid.
 
-In a companion study \todo{cite paper 1} we compared physics-informed KANs, MLP-based PINNs and adjoint-based inversion with $H^1$ and total-variation regularisation, under calibrated neural training budgets, for identifying the diffusivity $D(x,y)$ in a two-dimensional advection--diffusion equation. At 1\,\% noise and 100 sensors, a grid-16 KAN for $u$ paired with an MLP for $D$ gave the lowest neural reconstruction error on three of four fields. On the sharp interface its relative error in $D$ was 0.045, against 0.086 for $H^1$ inversion with the discrepancy principle (paired geometric error ratio 0.517, lower on all seven seeds). In exploratory comparisons on the same field the advantage persisted at 5\,\% noise (ratio 0.437) and with 50 instead of 100 sensors (ratio 0.484). At 10\,\% noise the ordering reversed. The ratio to $H^1$ rose to 1.688 on the sharp interface and 2.464 on the thin ridge, all networks lost to classical inversion, and the KAN was no better than a constant coefficient. These robustness contrasts are exploratory; none met its familywise 5\,\% threshold.
+In a companion study \cite{Pester2026Resolution} we compared physics-informed KANs, MLP-based PINNs and adjoint-based inversion with $H^1$ and total-variation regularisation, under calibrated neural training budgets, for identifying the diffusivity $D(x,y)$ in a two-dimensional advection--diffusion equation. At 1\,\% noise and 100 sensors, a grid-16 KAN for $u$ paired with an MLP for $D$ gave the lowest neural reconstruction error on three of four fields. On the sharp interface its relative error in $D$ was 0.045, against 0.086 for $H^1$ inversion with the discrepancy principle (paired geometric error ratio 0.517, lower on all seven seeds). In exploratory comparisons on the same field the advantage persisted at 5\,\% noise (ratio 0.437) and with 50 instead of 100 sensors (ratio 0.484). At 10\,\% noise the ordering reversed. The ratio to $H^1$ rose to 1.688 on the sharp interface and 2.464 on the thin ridge, all networks lost to classical inversion, and the KAN was no better than a constant coefficient. These robustness contrasts are exploratory; none met its familywise 5\,\% threshold.
 
 This paper asks why the networks fail at high noise and whether the failure can be repaired. Two natural remedies, tested in the companion study, do not help. Stopping training once the data misfit reaches the noise level comes too late, because by then the artefacts in $D$ have already formed. A smoothness penalty on $D$ whose weight is steered by the discrepancy principle fails as well: its weight grows to the upper bound and flattens $D$ towards a constant, without bringing the data misfit up to the noise level.
 
@@ -92,7 +89,7 @@ and comes with convergence guarantees as $\delta\to0$ \cite{Morozov1966,Engl1996
 
 \subsection{Implicit regularisation and early stopping in neural networks}
 
-An over-parameterised network can fit noisy data exactly, yet gradient training often reaches smooth fits first. Networks learn low frequencies before high ones (spectral bias) \cite{Rahaman2019}, and the deep image prior showed that an untrained convolutional generator fitted to a single noisy image recovers the clean image long before it reproduces the noise \cite{Ulyanov2020}. Such implicit regularisation is only useful if training is stopped in time. Recent work has made this precise for inverse problems: for two-layer untrained convolutional networks trained by gradient descent, stopping by the discrepancy principle is a valid rule and gives minimax-optimal rates under a source condition \cite{JahnJin2024}. These results concern networks whose output is passed through a known forward operator. In a physics-informed network the state itself is a network output and is compared with the data directly, so the misfit is no longer a function of the coefficient alone. Whether early stopping by the discrepancy principle still regularises the coefficient is therefore not covered by this theory; the companion study found that it does not \todo{cite paper 1}.
+An over-parameterised network can fit noisy data exactly, yet gradient training often reaches smooth fits first. Networks learn low frequencies before high ones (spectral bias) \cite{Rahaman2019}, and the deep image prior showed that an untrained convolutional generator fitted to a single noisy image recovers the clean image long before it reproduces the noise \cite{Ulyanov2020}. Such implicit regularisation is only useful if training is stopped in time. Recent work has made this precise for inverse problems: for two-layer untrained convolutional networks trained by gradient descent, stopping by the discrepancy principle is a valid rule and gives minimax-optimal rates under a source condition \cite{JahnJin2024}. These results concern networks whose output is passed through a known forward operator. In a physics-informed network the state itself is a network output and is compared with the data directly, so the misfit is no longer a function of the coefficient alone. Whether early stopping by the discrepancy principle still regularises the coefficient is therefore not covered by this theory; the companion study found that it does not \cite{Pester2026Resolution}.
 
 \subsection{Noise in physics-informed inversion}
 
@@ -107,7 +104,7 @@ For spatially varying coefficients, two-network formulations with separate repre
 
 \subsection{The advection--diffusion problem}\label{sec:addiff}
 
-We use the benchmark of the companion study \todo{cite paper 1} unchanged, so that the high-noise failure observed there can be examined on the same observations and against the same classical baselines. Details of the reference solver and sensor layout are given there; here we state only what the present analysis needs. The unknown diffusivity $D(x,y)>0$ enters
+We use the benchmark of the companion study \cite{Pester2026Resolution} unchanged, so that the high-noise failure observed there can be examined on the same observations and against the same classical baselines. Details of the reference solver and sensor layout are given there; here we state only what the present analysis needs. The unknown diffusivity $D(x,y)>0$ enters
 \begin{equation}
   u_t + \mathbf{c}\cdot\nabla u = \nabla\cdot\big(D(x,y)\,\nabla u\big)
   \quad\text{in } \Omega\times(0,1],\qquad \Omega=(0,2)^2,
@@ -136,21 +133,7 @@ with coordinates centred at $(1,1)$ and rotated by $35^\circ$: $\xi=(x-1)\cos35^
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}
-\begin{groupplot}[group style={group size=2 by 1, horizontal sep=0.9cm},
-  scale only axis, width=0.34\textwidth, height=0.34\textwidth, xmin=0, xmax=2, ymin=0, ymax=2,
-  xtick={0,1,2}, ytick={0,1,2}, xlabel={$x$}, colormap/viridis, point meta min=0.3, point meta max=0.7,
-  tick label style={font=\small}, label style={font=\small}, title style={font=\small}]
-\nextgroupplot[title={F3, sharp interface}, ylabel={$y$}]
-\addplot graphics[xmin=0, xmax=2, ymin=0, ymax=2, includegraphics={interpolate=true}] {field_F3.png};
-\addplot[only marks, mark=*, mark size=1.2pt, mark options={fill=white, draw=black, line width=0.3pt}] coordinates {(1.260,0.962) (0.563,0.492) (0.128,1.574) (0.081,1.805) (1.595,0.556) (1.784,1.074) (1.203,0.891) (1.436,1.819) (1.083,0.127) (1.827,1.441) (1.600,1.217) (0.055,0.104) (1.679,1.417) (0.114,0.080) (1.436,1.490) (0.384,1.024) (1.690,1.815) (1.079,0.176) (0.619,1.649) (0.853,0.177) (0.104,0.704) (0.286,0.868) (1.324,1.886) (1.280,1.118) (1.219,0.542) (0.779,0.509) (1.945,1.737) (1.914,0.479) (1.353,0.287) (1.286,0.598) (1.358,1.164) (0.789,1.103) (0.307,1.588) (1.421,1.115) (1.048,0.598) (0.639,0.835) (0.973,1.604) (1.740,1.240) (1.825,1.872) (0.730,0.752) (1.136,1.100) (0.662,1.178) (1.179,1.662) (0.692,0.326) (0.794,0.822) (1.742,1.779) (0.482,0.132) (1.234,1.613) (0.210,0.839) (1.632,1.627)};
-\addplot[only marks, mark=*, mark size=1.0pt, mark options={fill=black, draw=white, line width=0.3pt}] coordinates {(1.545,0.069) (0.505,0.744) (1.715,0.199) (0.161,1.290) (0.689,0.570) (0.336,1.385) (0.906,1.843) (1.563,0.291) (0.488,1.693) (0.149,0.163) (0.819,0.773) (0.427,0.867) (0.222,0.979) (1.153,1.905) (0.618,1.524) (1.327,0.637) (0.429,0.563) (1.840,1.690) (0.744,1.724) (0.250,1.020) (1.245,0.704) (1.812,1.940) (0.887,0.650) (1.864,0.397) (1.000,1.722) (0.858,1.593) (1.228,1.319) (1.941,1.871) (1.853,1.809) (0.924,1.472) (1.490,1.685) (0.995,0.520) (1.056,0.318) (1.543,1.323) (0.838,1.408) (1.446,0.367) (1.401,0.802) (1.821,1.779) (0.268,1.117) (1.435,1.149) (1.812,0.419) (1.889,1.049) (0.078,1.045) (1.691,0.219) (1.914,1.916) (1.869,1.136) (0.333,0.062) (1.898,1.518) (1.741,1.909) (1.613,1.171)};
-\nextgroupplot[title={F4, thin ridge}, colorbar, colorbar style={width=0.25cm, ytick={0.3,0.4,0.5,0.6,0.7}, yticklabel style={font=\small}}]
-\addplot graphics[xmin=0, xmax=2, ymin=0, ymax=2, includegraphics={interpolate=true}] {field_F4.png};
-\addplot[only marks, mark=*, mark size=1.2pt, mark options={fill=white, draw=black, line width=0.3pt}] coordinates {(1.260,0.962) (0.563,0.492) (0.128,1.574) (0.081,1.805) (1.595,0.556) (1.784,1.074) (1.203,0.891) (1.436,1.819) (1.083,0.127) (1.827,1.441) (1.600,1.217) (0.055,0.104) (1.679,1.417) (0.114,0.080) (1.436,1.490) (0.384,1.024) (1.690,1.815) (1.079,0.176) (0.619,1.649) (0.853,0.177) (0.104,0.704) (0.286,0.868) (1.324,1.886) (1.280,1.118) (1.219,0.542) (0.779,0.509) (1.945,1.737) (1.914,0.479) (1.353,0.287) (1.286,0.598) (1.358,1.164) (0.789,1.103) (0.307,1.588) (1.421,1.115) (1.048,0.598) (0.639,0.835) (0.973,1.604) (1.740,1.240) (1.825,1.872) (0.730,0.752) (1.136,1.100) (0.662,1.178) (1.179,1.662) (0.692,0.326) (0.794,0.822) (1.742,1.779) (0.482,0.132) (1.234,1.613) (0.210,0.839) (1.632,1.627)};
-\addplot[only marks, mark=*, mark size=1.0pt, mark options={fill=black, draw=white, line width=0.3pt}] coordinates {(1.545,0.069) (0.505,0.744) (1.715,0.199) (0.161,1.290) (0.689,0.570) (0.336,1.385) (0.906,1.843) (1.563,0.291) (0.488,1.693) (0.149,0.163) (0.819,0.773) (0.427,0.867) (0.222,0.979) (1.153,1.905) (0.618,1.524) (1.327,0.637) (0.429,0.563) (1.840,1.690) (0.744,1.724) (0.250,1.020) (1.245,0.704) (1.812,1.940) (0.887,0.650) (1.864,0.397) (1.000,1.722) (0.858,1.593) (1.228,1.319) (1.941,1.871) (1.853,1.809) (0.924,1.472) (1.490,1.685) (0.995,0.520) (1.056,0.318) (1.543,1.323) (0.838,1.408) (1.446,0.367) (1.401,0.802) (1.821,1.779) (0.268,1.117) (1.435,1.149) (1.812,0.419) (1.889,1.049) (0.078,1.045) (1.691,0.219) (1.914,1.916) (1.869,1.136) (0.333,0.062) (1.898,1.518) (1.741,1.909) (1.613,1.171)};
-\end{groupplot}
-\end{tikzpicture}
+\includegraphics[width=\textwidth]{fig_fields.pdf}
 \caption{The coefficient fields F3 and F4, used as diffusivity in the advection--diffusion problem and as permeability in the Darcy problem, with the 100 sensor positions. White markers: the 50 sensors of the sparse-data case; black markers: the remaining 50.}
 \label{fig:fields}
 \end{figure}
@@ -159,7 +142,7 @@ with coordinates centred at $(1,1)$ and rotated by $35^\circ$: $\xi=(x-1)\cos35^
 
 \subsection{A second problem: steady Darcy flow}\label{sec:darcy}
 
-The diagnosis of Section~\ref{sec:diagnosis} rests on a structural argument: in the physics-informed formulation the state has its own network and can fit the noise by itself. If this argument is right, the failure should not depend on advection or on time, and the remedies of Section~\ref{sec:methods} should carry over to a problem without either. A single PDE cannot show this, which was also the main limitation stated in the companion study \todo{cite paper 1}. We therefore add an elliptic problem, steady single-phase Darcy flow. For $J=2$ experiments $j=1,2$ the pressure $p_j$ satisfies
+The diagnosis of Section~\ref{sec:diagnosis} rests on a structural argument: in the physics-informed formulation the state has its own network and can fit the noise by itself. If this argument is right, the failure should not depend on advection or on time, and the remedies of Section~\ref{sec:methods} should carry over to a problem without either. A single PDE cannot show this, which was also the main limitation stated in the companion study \cite{Pester2026Resolution}. We therefore add an elliptic problem, steady single-phase Darcy flow. For $J=2$ experiments $j=1,2$ the pressure $p_j$ satisfies
 \begin{equation}
   -\nabla\cdot\big(k(x,y)\,\nabla p_j\big) = 0 \quad\text{in } \Omega=(0,2)^2,
   \label{eq:darcy}
@@ -185,7 +168,7 @@ All observations are weighted by the inverse of their noise variance, which is t
   \end{aligned}
   \label{eq:darcymisfit}
 \end{equation}
-Each term has expected value one at the true permeability, so the discrepancy target is simply $\Phi\approx N_d=202$. No further weighting constant has to be chosen, and the two flow rates enter with the weight their accuracy warrants rather than dominating the fit. Reference data are computed on a $320\times320$ grid with a cell-centred, second-order finite-volume scheme and harmonic averaging of $k$ at cell faces. Refining to $640\times640$ changes the sensor pressures by a relative $(1.7$--$2.9)\cdot10^{-6}$ and the flow rates by $(1.6$--$2.0)\cdot10^{-6}$. On the $80\times80$ grid of the classical inversions the differences to the $640\times640$ solution are $(2.5$--$4.6)\cdot10^{-5}$ and $(3.3$--$4.2)\cdot10^{-5}$, more than two hundred times smaller than even 1\,\% noise. At the true permeability the misfit \eqref{eq:darcymisfit} of the noisy data has a mean of 199--217 over seven seeds for both fields and all three noise levels, consistent with the target of 202 and its standard deviation of about 20; the discretisation error of the $80\times80$ grid adds less than 0.003 to it. The classical $H^1$ and TV inversions use the same adjoint framework as for the advection--diffusion problem on an $80\times80$ grid, with one forward and one adjoint solve per experiment, the misfit \eqref{eq:darcymisfit}, and the regularisation weight chosen by the discrepancy principle and the L-curve. The physics-informed formulation uses one coefficient network for $\log k(x,y)$ and one state network with two outputs, $p_1$ and $p_2$; the Dirichlet conditions are imposed exactly, the Neumann conditions enter as an additional loss term, and the flow rates are computed from $k\,\partial_n p_j$ by quadrature on $\Gamma_j^{\mathrm{out}}$ and the data term is the same weighted misfit \eqref{eq:darcymisfit}. Both families therefore use exactly the same data and the same discrepancy target. \todo{estimate cost of approx. 100--150 runs}
+Each term has expected value one at the true permeability, so the discrepancy target is simply $\Phi\approx N_d=202$. No further weighting constant has to be chosen, and the two flow rates enter with the weight their accuracy warrants rather than dominating the fit. Reference data are computed on a $320\times320$ grid with a cell-centred, second-order finite-volume scheme and harmonic averaging of $k$ at cell faces. Refining to $640\times640$ changes the sensor pressures by a relative $(1.7$--$2.9)\cdot10^{-6}$ and the flow rates by $(1.6$--$2.0)\cdot10^{-6}$. On the $80\times80$ grid of the forward solves used in Section~\ref{sec:methods} the differences to the $640\times640$ solution are $(2.5$--$4.6)\cdot10^{-5}$ and $(3.3$--$4.2)\cdot10^{-5}$, more than two hundred times smaller than even 1\,\% noise. At the true permeability the misfit \eqref{eq:darcymisfit} of the noisy data has a mean of 199--217 over seven seeds for both fields and all three noise levels, consistent with the target of 202 and its standard deviation of about 20; the discretisation error of the $80\times80$ grid adds less than 0.003 to it. The classical $H^1$ and TV inversions determine $\log k$ cell by cell on a $40\times40$ grid with the same finite-volume scheme, bilinear interpolation to the sensors, one forward and one adjoint solve per experiment and the misfit \eqref{eq:darcymisfit}, minimised by L-BFGS-B. The coarser grid keeps all 84 classical runs within about two CPU hours; its discretisation error adds at most 0.18 to $\Phi$ at the true permeability (at 1\,\% noise, less at higher noise), negligible against the target of 202. The regularisation weight is decreased from $10^3$ in quarter decades, each minimisation starting from the previous one, and the largest weight with $\Phi\le N_d$ is chosen (discrepancy principle). The physics-informed formulation uses one coefficient network for $\log k(x,y)$ and one state network with two outputs, $p_1$ and $p_2$; the Dirichlet conditions are imposed exactly, the Neumann conditions enter as an additional loss term, and the flow rates are computed from $k\,\partial_n p_j$ by quadrature on $\Gamma_j^{\mathrm{out}}$ and the data term is the same weighted misfit \eqref{eq:darcymisfit}. Both families therefore use exactly the same data and the same discrepancy target. \todo{estimate cost of approx. 100--150 runs}
 
 \subsection{Error measures and statistical evaluation}\label{sec:measures}
 
@@ -194,7 +177,7 @@ Each term has expected value one at the true permeability, so the discrepancy ta
   e_D = \frac{\|\hat D - D\|_{2}}{\|D\|_{2}},
   \label{eq:eD}
 \end{equation}
-evaluated on a uniform $81\times81$ grid over $\Omega$, and the same measure $e_k$ is used for the permeability in the Darcy problem. Because the state carries little information about the coefficient near the boundary, where $u$ vanishes in the advection--diffusion problem, we also report $e_D$ on the interior $[0.2,1.8]^2$. On F3 the whole-domain error is dominated by the interface, so we add the two geometric measures of the companion study \todo{cite paper 1}: the mean distance between the reconstructed mid-level line $\hat D=0.475$ and the true interface, and the 10--90\,\% transition width measured normal to it.
+evaluated on a uniform $81\times81$ grid over $\Omega$, and the same measure $e_k$ is used for the permeability in the Darcy problem. Because the state carries little information about the coefficient near the boundary, where $u$ vanishes in the advection--diffusion problem, we also report $e_D$ on the interior $[0.2,1.8]^2$. On F3 the whole-domain error is dominated by the interface, so we add the two geometric measures of the companion study \cite{Pester2026Resolution}: the mean distance between the reconstructed mid-level line $\hat D=0.475$ and the true interface, and the 10--90\,\% transition width measured normal to it.
 
 \paragraph{Misfit and residual} The quantity that the regularisers of Section~\ref{sec:methods} are designed to control is the noise-weighted data misfit. We report it as the ratio
 \begin{equation}
@@ -203,7 +186,7 @@ evaluated on a uniform $81\times81$ grid over $\Omega$, and the same measure $e_
 \end{equation}
 where $\Phi$ is the sum of squared residuals at the sensors, each divided by its noise variance, as in \eqref{eq:darcymisfit}. At the true coefficient and state, $\rho\approx1$. A value well below one means that the reconstruction fits the noise; a value well above one means that it underfits the data. For the networks, $\rho$ is evaluated in two ways: with the trained state network, and with the state obtained by solving the forward problem for the recovered coefficient. The gap between the two shows how much of the fit is achieved by the state network alone, which is the central quantity of the diagnosis in Section~\ref{sec:diagnosis}. For the classical methods the two coincide, because their state is always the forward solution. We also record the root-mean-square PDE residual of the networks on a fixed set of space--time evaluation points, to show how the residual term absorbs the misfit during training.
 
-\paragraph{Statistical design} Every configuration is run with seven seeds, $s=0,\dots,6$; a seed fixes the noise realisation and, for the networks, the initialisation and the sampling of collocation points. All methods use the same noise realisation for a given seed, so comparisons are paired. For two methods $A$ and $B$ we report the geometric mean of the per-seed error ratios $e_A/e_B$ with a 95\,\% confidence interval on the log scale, the number of seeds on which $A$ is better, and a two-sided exact sign-flip test. Comparisons are grouped into families of related contrasts, and within each family the $p$-values are adjusted with the Holm procedure \cite{Holm1979}. With seven pairs the smallest attainable two-sided $p$-value is $2^{-6}\approx0.016$, so effects that hold on every seed can still miss a familywise 5\,\% threshold; we therefore report effect sizes and consistency across seeds alongside the adjusted tests. The contrast families are fixed in Section~\ref{sec:design}.
+\paragraph{Statistical design} Every configuration is run with seven seeds, $s=0,\dots,6$; a seed fixes the noise realisation and, for the networks, the initialisation and the sampling of collocation points. All methods use the same noise realisation for a given seed, so comparisons are paired. For two methods $A$ and $B$ we report the geometric mean of the per-seed error ratios $e_A/e_B$ with a 95\,\% confidence interval on the log scale, the number of seeds on which $A$ is better, and a two-sided exact sign-flip test. Comparisons are grouped into families of related contrasts, and within each family the $p$-values are adjusted with the Holm procedure \cite{Holm1979}. With seven pairs the smallest attainable two-sided $p$-value is $2^{-6}\approx0.016$. After Holm adjustment a family of $m$ contrasts can therefore reach the familywise 5\,\% level only if $m\le3$, and then only if the effect holds on every seed. The families are kept small for this reason (Section~\ref{sec:design}), and we report effect sizes and consistency across seeds alongside the adjusted tests. The contrast families are fixed in Section~\ref{sec:design}.
 
 %% ------------------------------------------------------------------
 \section{Diagnosis: why the networks over-fit}\label{sec:diagnosis}
@@ -212,7 +195,7 @@ This section collects the evidence from the companion study on which the rest of
 
 \subsection{At 10\,\% noise the KAN is no better than a constant $D$}\label{sec:diag-constant}
 
-Table~\ref{tab:highnoise} lists the error in $D$ against the noise level. As a reference that uses no data at all we add the best constant approximation of the true field, its mean on the evaluation grid (0.475 for F3 and 0.346 for F4), which minimises \eqref{eq:eD} over all constants. At 1\,\% noise the KAN is clearly better than the best classical inversion on the interface and slightly better on the ridge. At 5\,\% noise its advantage on F3 persists, while on F4 the two are level. At 10\,\% noise the picture changes completely. The classical inversions lose accuracy gradually and remain well below the constant on both fields. The KAN loses most of its accuracy at once: on F3 its error of 0.353 is slightly above that of the constant (0.333), and on F4 it is clearly worse than the constant (0.421 against 0.240). In paired comparisons with $H^1$ the geometric error ratio is 1.688 on F3 and 2.464 on F4 \todo{cite paper 1}.
+Table~\ref{tab:highnoise} lists the error in $D$ against the noise level. As a reference that uses no data at all we add the best constant approximation of the true field, its mean on the evaluation grid (0.475 for F3 and 0.346 for F4), which minimises \eqref{eq:eD} over all constants. At 1\,\% noise the KAN is clearly better than the best classical inversion on the interface and slightly better on the ridge. At 5\,\% noise its advantage on F3 persists, while on F4 the two are level. At 10\,\% noise the picture changes completely. The classical inversions lose accuracy gradually and remain well below the constant on both fields. The KAN loses most of its accuracy at once: on F3 its error of 0.353 is slightly above that of the constant (0.333), and on F4 it is clearly worse than the constant (0.421 against 0.240). In paired comparisons with $H^1$ the geometric error ratio is 1.688 on F3 and 2.464 on F4 \cite{Pester2026Resolution}.
 
 \begin{table}[t]
 \centering
@@ -283,29 +266,8 @@ A second test needs one forward solve per run. We solved \eqref{eq:addiff} with 
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}
-\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.5cm},
-  width=0.48\textwidth, height=5.4cm, xmin=0.5, xmax=3.5, ymin=0.45, ymax=2.0,
-  xtick={1,2,3}, xticklabels={1\,\%,5\,\%,10\,\%}, xlabel={Noise level $\eta$},
-  ymajorgrids, grid style={gray!25}, tick label style={font=\small}, label style={font=\small}, title style={font=\small}]
-\nextgroupplot[title={F3, sharp interface}, ylabel={Misfit ratio $\rho$}, legend to name=rholeg, legend columns=4, legend style={font=\small, draw=none}]
-\addplot[only marks, mark=o, mark size=1.6pt, blue!70!black] coordinates {(0.820,0.797) (0.840,0.697) (0.860,0.745) (0.880,0.668) (0.900,0.766) (0.920,0.704) (0.940,0.759) (1.820,0.807) (1.840,0.815) (1.860,0.769) (1.880,0.765) (1.900,0.851) (1.920,0.799) (1.940,0.689) (2.820,0.709) (2.840,0.523) (2.860,0.664) (2.880,0.591) (2.900,0.666) (2.920,0.662) (2.940,0.735)};
-\addlegendentry{state network}
-\addplot[only marks, mark=triangle, mark size=1.9pt, red!75!black] coordinates {(1.060,1.059) (1.080,0.978) (1.100,1.033) (1.120,0.979) (1.140,1.037) (1.160,1.017) (1.180,1.062) (2.060,1.001) (2.080,1.027) (2.100,0.980) (2.120,1.018) (2.140,1.019) (2.160,1.021) (2.180,0.977) (3.060,1.155) (3.080,1.510) (3.100,1.329) (3.120,1.914) (3.140,1.162) (3.160,1.457) (3.180,1.205)};
-\addlegendentry{forward solution}
-\addplot[black, thick, mark=square*, mark size=1.6pt] coordinates {(2,0.980) (3,0.986)};
-\addlegendentry{$H^1$ inversion}
-\addplot[gray, dashed, domain=0.5:3.5, samples=2] {1};
-\addlegendentry{noise level}
-\nextgroupplot[title={F4, thin ridge}]
-\addplot[only marks, mark=o, mark size=1.6pt, blue!70!black] coordinates {(0.820,0.851) (0.840,0.843) (0.860,0.835) (0.880,0.856) (0.900,0.906) (0.920,0.796) (0.940,0.926) (1.820,0.819) (1.840,0.879) (1.860,0.806) (1.880,0.722) (1.900,0.773) (1.920,0.914) (1.940,0.857) (2.820,0.838) (2.840,0.670) (2.860,0.669) (2.880,0.659) (2.900,0.693) (2.920,0.791) (2.940,0.837)};
-\addplot[only marks, mark=triangle, mark size=1.9pt, red!75!black] coordinates {(1.060,1.067) (1.080,1.077) (1.100,1.070) (1.120,1.076) (1.140,1.166) (1.160,0.987) (1.180,1.157) (2.060,0.966) (2.080,1.002) (2.100,1.012) (2.120,0.913) (2.140,0.911) (2.160,1.123) (2.180,1.027) (3.060,0.975) (3.080,1.384) (3.100,1.259) (3.120,1.233) (3.140,1.050) (3.160,1.051) (3.180,1.016)};
-\addplot[black, thick, mark=square*, mark size=1.6pt] coordinates {(2,0.984) (3,0.980)};
-\addplot[gray, dashed, domain=0.5:3.5, samples=2] {1};
-\end{groupplot}
-\end{tikzpicture}
+\includegraphics[width=\textwidth]{fig_rho.pdf}
 
-\ref{rholeg}
 \caption{Noise-weighted data misfit $\rho$ of the KAN at the end of training, one marker per seed: evaluated with the trained state network (circles) and with the forward solution for the recovered coefficient (triangles). Squares: $H^1$ inversion with the discrepancy principle (run at 5 and 10\,\% noise only). The exact solution gives $\rho\approx1$ (dashed).}
 \label{fig:rho}
 \end{figure}
@@ -367,13 +329,13 @@ All methods carry over to the Darcy problem of Section~\ref{sec:darcy} without c
 
 On the advection--diffusion problem each method is run on F3 and F4 at the three noise levels with seven seeds. The unregularised KAN, the $H^1$ and TV inversions and the penalty on $D$ are taken from the companion study and from Section~\ref{sec:diagnosis}; they use the same noise realisations, so all comparisons are paired. As in the follow-up runs of the companion study, the runs are staged. Seeds 0--2 are run first, and a method is extended to seeds 3--6 only if it passes a criterion fixed in advance: at 10\,\% noise its mean coefficient error over seeds 0--2 lies below that of the unregularised KAN on both fields, and at 1\,\% noise it exceeds that of the unregularised KAN by at most 20\,\%. On the Darcy problem the unregularised KAN, the methods that passed on the first problem, and the $H^1$ and TV inversions are run with seven seeds.
 
-The confirmatory tests of Section~\ref{sec:measures} are grouped into three families, each with Holm correction, and fixed before the runs:
+The confirmatory tests of Section~\ref{sec:measures} are grouped into three families, each with Holm correction. Only methods that pass the pilot criterion above enter them; the criterion was fixed before the runs and is applied to seeds 0--2 alone, so the composition of the families is determined before seeds 3--6 are run. With one passing method a family holds two contrasts (F3 and F4), whose smallest attainable adjusted $p$-value is $2\times2^{-6}\approx0.031$; with two passing methods it holds four, and no contrast can then reach the 5\,\% level, a limitation we state with the results.
 \begin{enumerate}
-  \item[A.] \emph{Effect at high noise}: each method against the unregularised KAN at 10\,\% noise, on F3 and F4 (up to six contrasts);
-  \item[B.] \emph{Comparison with classical inversion}: each method against $H^1$ inversion at 10\,\% noise, on F3 and F4 (up to six contrasts);
-  \item[C.] \emph{Cost at low noise}: each method against the unregularised KAN at 1\,\% noise, on F3 and F4 (up to six contrasts).
+  \item[A.] \emph{Effect at high noise}: each passing method against the unregularised KAN at 10\,\% noise, on F3 and F4;
+  \item[B.] \emph{Comparison with classical inversion}: each passing method against $H^1$ inversion at 10\,\% noise, on F3 and F4;
+  \item[C.] \emph{Cost at low noise}: each passing method against the unregularised KAN at 1\,\% noise, on F3 and F4.
 \end{enumerate}
-All other comparisons, including those at 5\,\% noise and on the Darcy problem, are reported as exploratory, with effect sizes and the number of seeds on which a method is better.
+Methods that fail the pilot, and all other comparisons, including those at 5\,\% noise and on the Darcy problem, are reported as exploratory, with effect sizes and the number of seeds on which a method is better.
 
 %% ------------------------------------------------------------------
 \section{Results}\label{sec:results}
@@ -381,26 +343,72 @@ All other comparisons, including those at 5\,\% noise and on the Darcy problem, 
 \subsection{Which regulariser restores the misfit balance}
 \subsection{Error in $D$ against noise level}
 \subsection{Low-noise accuracy}
-\subsection{Transfer to the second PDE}
-\subsection{Computational cost}
-\todo{all subsections pending experiments (approx. 250--300 runs)}
+\subsection{Transfer to the second PDE}\label{sec:res-darcy}
+
+\paragraph{Classical baselines} Table~\ref{tab:darcy-classical} lists the errors of the classical inversions on the Darcy problem, and Figure~\ref{fig:darcy-classical} shows typical reconstructions. In all 84 runs the discrepancy principle found a weight with $\Phi\le N_d$; the chosen weight gave a median $\rho$ between 0.87 and 0.99. Both regularisers stay well below the best constant permeability on F3 at every noise level. On F4 the margin shrinks with the noise: at 10\,\% the median $H^1$ error is 0.207 against 0.240 for the constant, and TV reaches the constant (0.241). At this noise level a nearly flat permeability already fits the pressures to within the noise, so the discrepancy principle cannot ask for more structure. The reconstructions show this directly: at 10\,\% noise both regularisers recover the position and orientation of the interface on F3, but on F4 only $H^1$ keeps a faint trace of the ridge, and the TV reconstruction is almost constant. The ranking of the two regularisers depends on the noise level. At 1\,\% TV is better on the sharp interface F3 (paired geometric error ratio TV/$H^1$ 0.648, lower on all seven seeds) and equal on F4 (0.991). At 10\,\% $H^1$ is better on both fields (ratios 1.307 and 1.252; TV lower on 2 and 0 of seven seeds), and TV shows a wide spread between seeds (0.118--0.332 on F3, 0.175--0.426 on F4). We therefore use $H^1$ inversion as the classical reference at high noise, as on the advection--diffusion problem.
+
+\begin{table}[t]
+\centering
+\caption{Darcy problem, classical inversion: relative error $e_k$ of the permeability (median over seven seeds, range in brackets) with the weight chosen by the discrepancy principle. Last column: best constant permeability (field mean).}
+\label{tab:darcy-classical}
+\begin{tabular}{llccc}
+\toprule
+Field & Noise & $H^1$ & TV & Constant \\
+\midrule
+F3 & 1\,\%  & 0.075 (0.066--0.076) & 0.050 (0.037--0.056) & 0.333 \\
+   & 5\,\%  & 0.107 (0.092--0.134) & 0.094 (0.067--0.227) & 0.333 \\
+   & 10\,\% & 0.164 (0.135--0.201) & 0.246 (0.118--0.332) & 0.333 \\
+\midrule
+F4 & 1\,\%  & 0.098 (0.071--0.110) & 0.095 (0.071--0.112) & 0.240 \\
+   & 5\,\%  & 0.166 (0.128--0.225) & 0.204 (0.156--0.360) & 0.240 \\
+   & 10\,\% & 0.207 (0.157--0.240) & 0.241 (0.175--0.426) & 0.240 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_darcy_classical.pdf}
+\caption{Darcy problem, classical inversion: the true permeability (left) and the $H^1$ and TV reconstructions at 1\,\% and 10\,\% noise. Each panel shows the seed with the median error $e_k$ of the seven seeds for its field, regulariser and noise level; the weight is chosen by the discrepancy principle. The cell values of $\log k$ on the $40\times40$ inversion grid are interpolated bilinearly to the $81\times81$ evaluation grid.}
+\label{fig:darcy-classical}
+\end{figure}
+
+\paragraph{Physics-informed networks} \todo{Unregularised KAN and the methods that pass the pilot of Section~\ref{sec:design}; pending GPU runs.}
+
+\subsection{Computational cost}\label{sec:res-cost}
+The pilot runs of the advection--diffusion problem were made on NVIDIA T4 GPUs (16\,GB), two runs in parallel, one per GPU. On this hardware the unregularised KAN needs 0.78\,s per training step, so its 13{,}960 steps take about three hours. The discrepancy controller adds no measurable cost: +L and +U run at the same step time (ratio 1.00), and the second stage of +2S, with $u$ frozen, is slightly cheaper (0.99). The budgets of Section~\ref{sec:design} therefore give all methods almost the same number of steps (13{,}950--14{,}036). The classical inversions run on a CPU: all 84 Darcy inversions, $H^1$ and TV over the full weight sweep, took 1.8\,CPU-hours, between 11\,s and 3.5\,min per run. \todo{Cost of the remaining runs and of the Darcy networks.}
+
+\todo{Sections 6.1--6.3 pending GPU runs.}
 
 %% ------------------------------------------------------------------
 \section{Discussion}\label{sec:discussion}
-Regularisation must act where the misfit is controlled; links to classical theory; recommendations for practice. \todo{draft}
+\todo{First draft, written before the results of Section~\ref{sec:results}; sentences that depend on them are marked.}
+
+\paragraph{Regularisation must act where the misfit is controlled}
+The diagnosis of Section~\ref{sec:diagnosis} locates the high-noise failure in the state, not in the coefficient. In a physics-informed loss the data misfit is a function of the state network alone: $D$ enters it only through the residual, which the optimiser can keep small while $u$ follows the noise. A penalty on $D$ therefore cannot raise the misfit to the noise level. It can only make $D$ smoother at a fixed, too-small misfit, and under a discrepancy rule it runs to its cap (Section~\ref{sec:diag-penalty}). This is why all methods of Section~\ref{sec:methods} act on the data weight, on the state, or on the coupling between the two, and why the controller of Section~\ref{sec:controller} measures the misfit of $u$ directly. \todo{State which of +L, +U, +2S restores $\rho\approx1$, and whether restoring the balance is sufficient for a lower error in $D$.}
+
+\paragraph{Links to classical theory}
+The physics-informed formulation treats state and coefficient as independent unknowns coupled by a penalty, which is the setting of penalty and all-at-once methods \cite{vanLeeuwen2016Penalty,Kaltenbacher2016AllAtOnce}. There the regularisation theory requires the data term, the model term and the regulariser to be balanced against the noise level; the reduced (adjoint) formulation removes the state as an unknown and so avoids the imbalance by construction. The two-stage method of Section~\ref{sec:m-twostage} sits between the two: once the state is fixed, identifying $D$ from the residual is an equation-error problem \cite{AlJamal2012EquationError}, for which the discrepancy principle can be applied on forward solves exactly as in the classical baselines. The point of the comparison in Section~\ref{sec:results} is whether these classical choices, applied to the network training, close the gap to the classical inversions at 5--10\,\% noise. \todo{Answer from the results.}
+
+\paragraph{Recommendations for practice}
+Three recommendations follow from the diagnosis alone. First, report the misfit ratio $\rho$ of the state network for every identification run: a value well below one is a direct sign that the network fits noise, and it is cheap to compute. Second, do not rely on early stopping or on a penalty on the coefficient to control noise in physics-informed inversion; both act too late or in the wrong place (Sections~\ref{sec:diag-stopping} and~\ref{sec:diag-penalty}). Third, where a forward solver is available, check the identified coefficient by a forward solve: the forward misfit separates a coefficient that explains the data from a state that merely interpolates it (Section~\ref{sec:diag-mechanism}). \todo{Add the recommendation on the method, once the results are in.}
 
 %% ------------------------------------------------------------------
 \section{Limitations and conclusion}\label{sec:conclusion}
-Known constant velocity, synthetic data, 2D. \todo{draft}
+\paragraph{Limitations}
+The study is synthetic and two-dimensional. The velocity in the advection--diffusion problem is known and constant, and the boundary conditions of both problems are exact; only the interior observations carry noise. The noise is Gaussian, independent and of known level, which the discrepancy principle needs; with an unknown or correlated noise level the controller of Section~\ref{sec:controller} would need an estimate of it, and its target would carry that estimate's error. Two coefficient fields, three noise levels and seven seeds per configuration limit the scope of the statistical statements: the paired tests detect consistent differences, not small ones. Training budgets are fixed in isolated GPU time, as in the companion study, so a method that is slower per step receives fewer steps; a different budget rule could change close comparisons. Finally, the Darcy problem uses the same fields as permeabilities; it tests transfer to a second operator, not to other coefficient structures.
+
+\paragraph{Conclusion}
+\todo{Write once the results are in: the main answer (does a discrepancy rule acting on $u$ close the gap to classical inversion at 5--10\,\% noise?), the method to use, and the transfer to Darcy flow.}
 
 \section*{CRediT authorship contribution statement}
-\todo{}
+\textbf{Andreas Pester:} Conceptualization, Methodology, Software, Investigation, Formal analysis, Visualization, Writing -- original draft. \textbf{Maha Muttardi:} \todo{roles to be confirmed}, Writing -- review \& editing. \textbf{Frederic Andres:} \todo{roles to be confirmed}, Writing -- review \& editing.
 
 \section*{Declaration of competing interest}
 The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
 
 \section*{Data availability}
-\todo{Zenodo DOI and GitHub repository.}
+The code, configuration files, per-run result files and analysis scripts are available at \url{https://github.com/apester/PINN_KAN_PIKAN}. An archived release will be deposited on Zenodo \todo{DOI}.
 
 \bibliographystyle{elsarticle-num}
 \bibliography{references}
