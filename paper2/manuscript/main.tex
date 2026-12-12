@@ -327,7 +327,7 @@ All methods carry over to the Darcy problem of Section~\ref{sec:darcy} without c
 
 \subsection{Experimental design}\label{sec:design}
 
-On the advection--diffusion problem each method is run on F3 and F4 at the three noise levels with seven seeds. The unregularised KAN, the $H^1$ and TV inversions and the penalty on $D$ are taken from the companion study and from Section~\ref{sec:diagnosis}; they use the same noise realisations, so all comparisons are paired. As in the follow-up runs of the companion study, the runs are staged. Seeds 0--2 are run first, and a method is extended to seeds 3--6 only if it passes a criterion fixed in advance: at 10\,\% noise its mean coefficient error over seeds 0--2 lies below that of the unregularised KAN on both fields, and at 1\,\% noise it exceeds that of the unregularised KAN by at most 20\,\%. On the Darcy problem the unregularised KAN, the methods that passed on the first problem, and the $H^1$ and TV inversions are run with seven seeds.
+On the advection--diffusion problem each method is run on F3 and F4 at the three noise levels with seven seeds. The unregularised KAN, the $H^1$ and TV inversions and the penalty on $D$ are taken from the companion study and from Section~\ref{sec:diagnosis}; they use the same noise realisations, so all comparisons are paired. As in the follow-up runs of the companion study, the runs are staged. Seeds 0--2 are run first, and a method is extended to seeds 3--6 only if it passes a criterion fixed in advance: at 10\,\% noise its mean coefficient error over seeds 0--2 lies below that of the unregularised KAN on both fields, and at 1\,\% noise it exceeds that of the unregularised KAN by at most 20\,\%. On the Darcy problem the unregularised KAN, the methods that passed on the first problem, and the $H^1$ and TV inversions are run with seven seeds. Runs at 5\,\% noise were planned as part of the pilot but do not enter the criterion; since no method passed it (Section~\ref{sec:res-pilot}), they were not carried out, and the pilot comprises 36 runs (three methods, two fields, 10 and 1\,\% noise, seeds 0--2).
 
 The confirmatory tests of Section~\ref{sec:measures} are grouped into three families, each with Holm correction. Only methods that pass the pilot criterion above enter them; the criterion was fixed before the runs and is applied to seeds 0--2 alone, so the composition of the families is determined before seeds 3--6 are run. With one passing method a family holds two contrasts (F3 and F4), whose smallest attainable adjusted $p$-value is $2\times2^{-6}\approx0.031$; with two passing methods it holds four, and no contrast can then reach the 5\,\% level, a limitation we state with the results.
 \begin{enumerate}
@@ -340,9 +340,45 @@ Methods that fail the pilot, and all other comparisons, including those at 5\,\%
 %% ------------------------------------------------------------------
 \section{Results}\label{sec:results}
 
-\subsection{Which regulariser restores the misfit balance}
-\subsection{Error in $D$ against noise level}
-\subsection{Low-noise accuracy}
+\subsection{Pilot: misfit balance and the pass criterion}\label{sec:res-pilot}
+
+Table~\ref{tab:pilot} summarises the pilot on seeds 0--2. All three methods hold the misfit of their state network at the noise level, $\rho\approx1$, at both noise levels, with one exception (+2S on F4 at 1\,\% noise, $\rho=1.85$ and 2.12 on two of the three seeds). They differ in how much of this fit survives a forward solve with the recovered coefficient. At 10\,\% noise +L is the only method for which the two values agree ($\rho_{\mathrm{fwd}}=1.02$ on both fields); +2S leaves a gap of about 20\,\%, and +U a large one on F3 ($\rho_{\mathrm{fwd}}=2.61$). At 1\,\% noise none of the methods closes the gap: $\rho_{\mathrm{fwd}}$ lies between 1.18 and 2.17 for every method and field.
+
+The pass criterion of Section~\ref{sec:design} is met by no method. At 10\,\% noise +L and +2S are more accurate than the unregularised KAN on both fields and +U is not; at 1\,\% noise all three are less accurate than the unregularised KAN on both fields and on every seed, by factors of 1.24--2.52 (geometric mean of the paired ratios), well outside the permitted 20\,\%. Under the staged design, no method is therefore extended to seeds 3--6, the confirmatory families A--C of Section~\ref{sec:design} are empty, and all comparisons in this section are exploratory. With three seeds the smallest attainable two-sided $p$-value of the sign-flip test is 0.25, so we report effect sizes and the number of seeds on which a method is better. \todo{Update the 10\,\% entries when the remaining four runs (F4 seed 2 for all methods; +2S on F3 seed 2) are in; they cannot change the outcome of the criterion.}
+
+\begin{table}[t]
+\centering
+\caption{Pilot on seeds 0--2: relative error $e_D$ (mean over seeds), geometric mean of the paired error ratios to the unregularised KAN, and the misfit ratio $\rho_{\mathrm{fwd}}$ of the forward solution for the recovered coefficient (mean over seeds). The unregularised KAN and $H^1$ inversion (discrepancy principle) are taken from the companion study, on the same noise realisations. Provisional: at 10\,\% noise the F4 entries and the +2S entry on F3 rest on seeds 0 and 1.}
+\label{tab:pilot}
+\begin{tabular}{llcccccc}
+\toprule
+ & & \multicolumn{2}{c}{$e_D$} & \multicolumn{2}{c}{ratio to KAN} & \multicolumn{2}{c}{$\rho_{\mathrm{fwd}}$}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Noise & Method & F3 & F4 & F3 & F4 & F3 & F4\\
+\midrule
+10\,\% & Unregularised KAN & 0.331 & 0.429 & -- & -- & -- & --\\
+       & $H^1$             & 0.175 & 0.168 & -- & -- & $\approx1$ & $\approx1$\\
+       & +L                & 0.109 & 0.272 & 0.34 & 0.65 & 1.02 & 1.02\\
+       & +U                & 0.354 & 0.382 & 1.10 & 0.91 & 2.61 & 1.10\\
+       & +2S               & 0.247 & 0.407 & 0.79 & 0.97 & 1.24 & 1.20\\
+\midrule
+1\,\%  & Unregularised KAN & 0.044 & 0.070 & -- & -- & -- & --\\
+       & $H^1$             & 0.084 & 0.111 & -- & -- & $\approx1$ & $\approx1$\\
+       & +L                & 0.071 & 0.183 & 1.63 & 2.52 & 1.59 & 1.91\\
+       & +U                & 0.060 & 0.092 & 1.38 & 1.24 & 1.76 & 1.18\\
+       & +2S               & 0.064 & 0.169 & 1.47 & 2.39 & 1.18 & 2.17\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Error in $D$ at high noise}\label{sec:res-high}
+
+At 10\,\% noise the data-weight rule is the only method that changes the picture of Section~\ref{sec:diag-constant}. On F3, +L reduces the error of the unregularised KAN by a factor of about three (paired ratio 0.34, better on all three seeds) and is also more accurate than $H^1$ inversion (0.109 against 0.175). On F4 the reduction is smaller (ratio 0.65, better on both seeds so far), and the error of 0.272 remains above that of $H^1$ inversion (0.168) and of the best constant (0.240). +2S improves on the unregularised KAN by about 20\,\% on F3 and hardly at all on F4 (ratio 0.97); +U is less accurate than the unregularised KAN on F3 (1.10) and slightly more accurate on F4 (0.91). \todo{Final 10\,\% values after the remaining four runs.}
+
+\subsection{Low-noise accuracy}\label{sec:res-low}
+
+At 1\,\% noise every method loses accuracy against the unregularised KAN on every seed (Table~\ref{tab:pilot}). The loss is smallest for +U (ratios 1.38 on F3 and 1.24 on F4) and largest for +L on F4 (2.52). Against $H^1$ inversion the picture is mixed: all three methods are more accurate on F3 (ratios 0.71--0.85, better on all three seeds), and +U is also more accurate on F4 (ratio 0.77, better on two of three seeds), while +L and +2S are less accurate there (1.56 and 1.48). The low-noise loss has the same signature as the high-noise failure of Section~\ref{sec:diagnosis}: the state networks fit the data to the noise level, but the recovered coefficients do not, with $\rho_{\mathrm{fwd}}$ well above one. For +L the controller drives the data weight to its cap early in training at 1\,\% noise, on both fields, and the worst run (F4, seed 0) ends at a forward misfit of $\rho_{\mathrm{fwd}}=2.89$. On F4 the comparison with the unregularised KAN also depends on the seeds used: its mean error over seeds 0--2 (0.070) is below its mean over all seven seeds (0.081).
+
 \subsection{Transfer to the second PDE}\label{sec:res-darcy}
 
 \paragraph{Classical baselines} Table~\ref{tab:darcy-classical} lists the errors of the classical inversions on the Darcy problem, and Figure~\ref{fig:darcy-classical} shows typical reconstructions. In all 84 runs the discrepancy principle found a weight with $\Phi\le N_d$; the chosen weight gave a median $\rho$ between 0.87 and 0.99. Both regularisers stay well below the best constant permeability on F3 at every noise level. On F4 the margin shrinks with the noise: at 10\,\% the median $H^1$ error is 0.207 against 0.240 for the constant, and TV reaches the constant (0.241). At this noise level a nearly flat permeability already fits the pressures to within the noise, so the discrepancy principle cannot ask for more structure. The reconstructions show this directly: at 10\,\% noise both regularisers recover the position and orientation of the interface on F3, but on F4 only $H^1$ keeps a faint trace of the ridge, and the TV reconstruction is almost constant. The ranking of the two regularisers depends on the noise level. At 1\,\% TV is better on the sharp interface F3 (paired geometric error ratio TV/$H^1$ 0.648, lower on all seven seeds) and equal on F4 (0.991). At 10\,\% $H^1$ is better on both fields (ratios 1.307 and 1.252; TV lower on 2 and 0 of seven seeds), and TV shows a wide spread between seeds (0.118--0.332 on F3, 0.175--0.426 on F4). We therefore use $H^1$ inversion as the classical reference at high noise, as on the advection--diffusion problem.
@@ -376,9 +412,8 @@ F4 & 1\,\%  & 0.098 (0.071--0.110) & 0.095 (0.071--0.112) & 0.240 \\
 \paragraph{Physics-informed networks} \todo{Unregularised KAN and the methods that pass the pilot of Section~\ref{sec:design}; pending GPU runs.}
 
 \subsection{Computational cost}\label{sec:res-cost}
-The pilot runs of the advection--diffusion problem were made on NVIDIA T4 GPUs (16\,GB), two runs in parallel, one per GPU. On this hardware the unregularised KAN needs 0.78\,s per training step, so its 13{,}960 steps take about three hours. The discrepancy controller adds no measurable cost: +L and +U run at the same step time (ratio 1.00), and the second stage of +2S, with $u$ frozen, is slightly cheaper (0.99). The budgets of Section~\ref{sec:design} therefore give all methods almost the same number of steps (13{,}950--14{,}036). The classical inversions run on a CPU: all 84 Darcy inversions, $H^1$ and TV over the full weight sweep, took 1.8\,CPU-hours, between 11\,s and 3.5\,min per run. \todo{Cost of the remaining runs and of the Darcy networks.}
+The pilot runs of the advection--diffusion problem were made on NVIDIA T4 GPUs (16\,GB), two runs in parallel, one per GPU. On this hardware the unregularised KAN needs 0.78\,s per training step, so its 13{,}960 steps take about three hours. The discrepancy controller adds no measurable cost: +L and +U run at the same step time (ratio 1.00), and the second stage of +2S, with $u$ frozen, is slightly cheaper (0.99). The budgets of Section~\ref{sec:design} therefore give all methods almost the same number of steps (13{,}950--14{,}036). The pilot runs at 1\,\% noise were made on one NVIDIA A100 (40\,GB), three runs in parallel, at about 0.53\,s per step and run, with the same step counts. The classical inversions run on a CPU: all 84 Darcy inversions, $H^1$ and TV over the full weight sweep, took 1.8\,CPU-hours, between 11\,s and 3.5\,min per run. \todo{Cost of the remaining runs and of the Darcy networks.}
 
-\todo{Sections 6.1--6.3 pending GPU runs.}
 
 %% ------------------------------------------------------------------
 \section{Discussion}\label{sec:discussion}
