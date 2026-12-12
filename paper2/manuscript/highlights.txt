@@ -1,0 +1,5 @@
+At high noise the state network, not the coefficient, controls the data misfit
+Early stopping and a penalty on the coefficient do not repair the failure
+A discrepancy rule on the data weight cuts the error up to threefold at 10 % noise
+At 1 % noise every remedy loses accuracy, so the rule suits high noise only
+The misfit of a forward solve shows in each run whether the remedy worked
