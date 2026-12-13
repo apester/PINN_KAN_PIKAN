@@ -38,7 +38,7 @@
             country={Japan}}
 
 \begin{abstract}
-Physics-informed networks are often described as robust to noise, yet in identifying a diffusion coefficient from sparse data they lose to classical regularised inversion once the noise reaches 10\,\%. We show that the failure lies in the state network: it fits the noisy data more closely than the noise allows, and the coefficient absorbs the mismatch through the PDE residual. Early stopping and a discrepancy-steered smoothness penalty on the coefficient therefore do not repair it. We test three remedies that act on the state instead, each steered by the discrepancy principle: a rule on the data weight, an $H^1$ penalty on the state, and a two-stage method that fixes the state and then identifies the coefficient with forward solves. On a two-dimensional advection--diffusion problem with a physics-informed Kolmogorov--Arnold network, the data-weight rule is the only remedy that brings the misfit of the forward solution down to the noise level at 10\,\% noise. In an exploratory pilot with three seeds it reduces the coefficient error of the unregularised network about threefold on a sharp interface, to below that of $H^1$ inversion, and by about a third on a thin ridge, where $H^1$ inversion remains more accurate. At 1\,\% noise all three remedies are less accurate than the unregularised network, so the rule is a remedy for high noise only. The forward misfit shows in each run whether it has worked. \todo{Check numbers after the remaining 10\,\% runs; add one sentence on the Darcy problem.}
+Physics-informed networks are often described as robust to noise, yet in identifying a diffusion coefficient from sparse data they lose to classical regularised inversion once the noise reaches 10\,\%. We show that the failure lies in the state network: it fits the noisy data more closely than the noise allows, and the coefficient absorbs the mismatch through the PDE residual. Early stopping and a discrepancy-steered smoothness penalty on the coefficient therefore do not repair it. We test three remedies that act on the state instead, each steered by the discrepancy principle: a rule on the data weight, an $H^1$ penalty on the state, and a two-stage method that fixes the state and then identifies the coefficient with forward solves. On a two-dimensional advection--diffusion problem with a physics-informed Kolmogorov--Arnold network, the data-weight rule is the only remedy that brings the misfit of the forward solution down to the noise level at 10\,\% noise. In an exploratory pilot with three seeds it reduces the coefficient error of the unregularised network about threefold on a sharp interface, to below that of $H^1$ inversion, and by about 40\,\% on a thin ridge, where $H^1$ inversion remains more accurate. At 1\,\% noise all three remedies are less accurate than the unregularised network, so the rule is a remedy for high noise only. The forward misfit shows in each run whether it has worked. \todo{Add one sentence on the Darcy problem.}
 \end{abstract}
 
 \begin{keyword}
@@ -343,13 +343,13 @@ Methods that fail the pilot, and all other comparisons, including those at 5\,\%
 
 \subsection{Pilot: misfit balance and the pass criterion}\label{sec:res-pilot}
 
-Table~\ref{tab:pilot} summarises the pilot on seeds 0--2. All three methods hold the misfit of their state network at the noise level, $\rho\approx1$, at both noise levels, with one exception (+2S on F4 at 1\,\% noise, $\rho=1.85$ and 2.12 on two of the three seeds). They differ in how much of this fit survives a forward solve with the recovered coefficient. At 10\,\% noise +L is the only method for which the two values agree ($\rho_{\mathrm{fwd}}=1.02$ on both fields); +2S leaves a gap of about 20\,\%, and +U a large one on F3 ($\rho_{\mathrm{fwd}}=2.61$). At 1\,\% noise none of the methods closes the gap: $\rho_{\mathrm{fwd}}$ lies between 1.18 and 2.17 for every method and field.
+Table~\ref{tab:pilot} summarises the pilot on seeds 0--2. All three methods hold the misfit of their state network at the noise level, $\rho\approx1$, at both noise levels, with one exception (+2S on F4 at 1\,\% noise, $\rho=1.85$ and 2.12 on two of the three seeds). They differ in how much of this fit survives a forward solve with the recovered coefficient. At 10\,\% noise +L is the only method for which the two values agree ($\rho_{\mathrm{fwd}}=1.02$ on both fields); +2S leaves a gap of about 20--25\,\%, and +U a large one on F3 ($\rho_{\mathrm{fwd}}=2.61$). At 1\,\% noise none of the methods closes the gap: $\rho_{\mathrm{fwd}}$ lies between 1.18 and 2.17 for every method and field.
 
-The pass criterion of Section~\ref{sec:design} is met by no method. At 10\,\% noise +L and +2S are more accurate than the unregularised KAN on both fields and +U is not; at 1\,\% noise all three are less accurate than the unregularised KAN on both fields and on every seed, by factors of 1.24--2.52 (geometric mean of the paired ratios), well outside the permitted 20\,\%. Under the staged design, no method is therefore extended to seeds 3--6, the confirmatory families A--C of Section~\ref{sec:design} are empty, and all comparisons in this section are exploratory. With three seeds the smallest attainable two-sided $p$-value of the sign-flip test is 0.25, so we report effect sizes and the number of seeds on which a method is better. \todo{Update the 10\,\% entries when the remaining four runs (F4 seed 2 for all methods; +2S on F3 seed 2) are in; they cannot change the outcome of the criterion.}
+The pass criterion of Section~\ref{sec:design} is met by no method. At 10\,\% noise +L and +2S are more accurate than the unregularised KAN on both fields and +U is not; at 1\,\% noise all three are less accurate than the unregularised KAN on both fields and on every seed, by factors of 1.24--2.52 (geometric mean of the paired ratios), well outside the permitted 20\,\%. Under the staged design, no method is therefore extended to seeds 3--6, the confirmatory families A--C of Section~\ref{sec:design} are empty, and all comparisons in this section are exploratory. With three seeds the smallest attainable two-sided $p$-value of the sign-flip test is 0.25, so we report effect sizes and the number of seeds on which a method is better.
 
 \begin{table}[t]
 \centering
-\caption{Pilot on seeds 0--2: relative error $e_D$ (mean over seeds), geometric mean of the paired error ratios to the unregularised KAN, and the misfit ratio $\rho_{\mathrm{fwd}}$ of the forward solution for the recovered coefficient (mean over seeds). The unregularised KAN and $H^1$ inversion (discrepancy principle) are taken from the companion study, on the same noise realisations. Provisional: at 10\,\% noise the F4 entries and the +2S entry on F3 rest on seeds 0 and 1.}
+\caption{Pilot on seeds 0--2: relative error $e_D$ (mean over seeds), geometric mean of the paired error ratios to the unregularised KAN, and the misfit ratio $\rho_{\mathrm{fwd}}$ of the forward solution for the recovered coefficient (mean over seeds). The unregularised KAN and $H^1$ inversion (discrepancy principle) are taken from the companion study, on the same noise realisations.}
 \label{tab:pilot}
 \begin{tabular}{llcccccc}
 \toprule
@@ -357,11 +357,11 @@ The pass criterion of Section~\ref{sec:design} is met by no method. At 10\,\% no
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
 Noise & Method & F3 & F4 & F3 & F4 & F3 & F4\\
 \midrule
-10\,\% & Unregularised KAN & 0.331 & 0.429 & -- & -- & -- & --\\
-       & $H^1$             & 0.175 & 0.168 & -- & -- & $\approx1$ & $\approx1$\\
-       & +L                & 0.109 & 0.272 & 0.34 & 0.65 & 1.02 & 1.02\\
-       & +U                & 0.354 & 0.382 & 1.10 & 0.91 & 2.61 & 1.10\\
-       & +2S               & 0.247 & 0.407 & 0.79 & 0.97 & 1.24 & 1.20\\
+10\,\% & Unregularised KAN & 0.331 & 0.461 & -- & -- & -- & --\\
+       & $H^1$             & 0.175 & 0.172 & -- & -- & $\approx1$ & $\approx1$\\
+       & +L                & 0.109 & 0.267 & 0.34 & 0.59 & 1.02 & 1.02\\
+       & +U                & 0.354 & 0.396 & 1.10 & 0.88 & 2.61 & 1.11\\
+       & +2S               & 0.245 & 0.400 & 0.76 & 0.89 & 1.26 & 1.19\\
 \midrule
 1\,\%  & Unregularised KAN & 0.044 & 0.070 & -- & -- & -- & --\\
        & $H^1$             & 0.084 & 0.111 & -- & -- & $\approx1$ & $\approx1$\\
@@ -374,7 +374,7 @@ Noise & Method & F3 & F4 & F3 & F4 & F3 & F4\\
 
 \subsection{Error in $D$ at high noise}\label{sec:res-high}
 
-At 10\,\% noise the data-weight rule is the only method that changes the picture of Section~\ref{sec:diag-constant}. On F3, +L reduces the error of the unregularised KAN by a factor of about three (paired ratio 0.34, better on all three seeds) and is also more accurate than $H^1$ inversion (0.109 against 0.175). On F4 the reduction is smaller (ratio 0.65, better on both seeds so far), and the error of 0.272 remains above that of $H^1$ inversion (0.168) and of the best constant (0.240). +2S improves on the unregularised KAN by about 20\,\% on F3 and hardly at all on F4 (ratio 0.97); +U is less accurate than the unregularised KAN on F3 (1.10) and slightly more accurate on F4 (0.91). \todo{Final 10\,\% values after the remaining four runs.}
+At 10\,\% noise the data-weight rule is the only method that changes the picture of Section~\ref{sec:diag-constant}. On F3, +L reduces the error of the unregularised KAN by a factor of about three (paired ratio 0.34, better on all three seeds) and is also more accurate than $H^1$ inversion (0.109 against 0.175). On F4 the reduction is smaller (ratio 0.59, better on all three seeds), and the error of 0.267 remains above that of $H^1$ inversion (0.172) and of the best constant (0.240). +2S improves on the unregularised KAN by about a quarter on F3 (ratio 0.76) and by about a tenth on F4 (ratio 0.89); +U is less accurate than the unregularised KAN on F3 (1.10) and more accurate on F4 (0.88).
 
 \subsection{Low-noise accuracy}\label{sec:res-low}
 
