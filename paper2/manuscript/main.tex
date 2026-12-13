@@ -343,7 +343,7 @@ Methods that fail the pilot, and all other comparisons, including those at 5\,\%
 
 \subsection{Pilot: misfit balance and the pass criterion}\label{sec:res-pilot}
 
-Table~\ref{tab:pilot} summarises the pilot on seeds 0--2. All three methods hold the misfit of their state network at the noise level, $\rho\approx1$, at both noise levels, with one exception (+2S on F4 at 1\,\% noise, $\rho=1.85$ and 2.12 on two of the three seeds). They differ in how much of this fit survives a forward solve with the recovered coefficient. At 10\,\% noise +L is the only method for which the two values agree ($\rho_{\mathrm{fwd}}=1.02$ on both fields); +2S leaves a gap of about 20--25\,\%, and +U a large one on F3 ($\rho_{\mathrm{fwd}}=2.61$). At 1\,\% noise none of the methods closes the gap: $\rho_{\mathrm{fwd}}$ lies between 1.18 and 2.17 for every method and field.
+Table~\ref{tab:pilot} summarises the pilot on seeds 0--2, and Figure~\ref{fig:pilot} shows the individual runs. All three methods hold the misfit of their state network at the noise level, $\rho\approx1$, at both noise levels, with one exception (+2S on F4 at 1\,\% noise, $\rho=1.85$ and 2.12 on two of the three seeds). They differ in how much of this fit survives a forward solve with the recovered coefficient. At 10\,\% noise +L is the only method for which the two values agree ($\rho_{\mathrm{fwd}}=1.02$ on both fields); +2S leaves a gap of about 20--25\,\%, and +U a large one on F3 ($\rho_{\mathrm{fwd}}=2.61$). At 1\,\% noise none of the methods closes the gap: $\rho_{\mathrm{fwd}}$ lies between 1.18 and 2.17 for every method and field.
 
 The pass criterion of Section~\ref{sec:design} is met by no method. At 10\,\% noise +L and +2S are more accurate than the unregularised KAN on both fields and +U is not; at 1\,\% noise all three are less accurate than the unregularised KAN on both fields and on every seed, by factors of 1.24--2.52 (geometric mean of the paired ratios), well outside the permitted 20\,\%. Under the staged design, no method is therefore extended to seeds 3--6, the confirmatory families A--C of Section~\ref{sec:design} are empty, and all comparisons in this section are exploratory. With three seeds the smallest attainable two-sided $p$-value of the sign-flip test is 0.25, so we report effect sizes and the number of seeds on which a method is better.
 
@@ -371,6 +371,14 @@ Noise & Method & F3 & F4 & F3 & F4 & F3 & F4\\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_pilot.pdf}
+
+\caption{Pilot on seeds 0--2. Top: relative error $e_D$ of the recovered coefficient, one marker per seed, bar = mean; dashed: mean of the unregularised KAN on that field. Bottom: misfit ratio $\rho_{\mathrm{fwd}}$ of the forward solution for the recovered coefficient (dashed: $\rho=1$); $H^1$ inversion meets $\rho=1$ by construction and the unregularised KAN is not shown. (a, c) 10\,\% noise; (b, d) 1\,\% noise. The unregularised KAN and $H^1$ inversion are the companion-study runs on the same noise realisations.}
+\label{fig:pilot}
+\end{figure}
 
 \subsection{Error in $D$ at high noise}\label{sec:res-high}
 
