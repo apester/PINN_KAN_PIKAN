@@ -1,0 +1,5 @@
+field,seed,original_alpha,largest_feasible_among_extended_pair,selection_changed,both_pass_sensitivity
+F2,1,1.0,1.0,False,False
+F2,2,1.0,1.0,False,False
+F3,1,1.0,1.0,False,False
+F3,2,1.0,1.0,False,False
