@@ -11,4 +11,19 @@ Completed experiment export (20 December 2026). The Drive checkpoint inventory c
 - `discrepancy_selection.csv` — 1,622 bytes
 - `paired_budget_sensitivity.csv` — 27,657 bytes
 
-The full raw checkpoint archive (`JCP_R2_C_full_checkpoints_v1.zip`, 27,198,826 bytes) remains in the project Google Drive checkpoint folder; it is not included in this commit because the archive transfer could not be completed. The notebook and exported results are included here. Paper 2 is unaffected.
+
+## Full raw checkpoint archive
+
+The original `JCP_R2_C_full_checkpoints_v1.zip` (27,198,826 bytes) is stored here as seven consecutive binary parts in `checkpoints/` because the transfer interface limits single request sizes. The source ZIP was tested successfully, and each Git blob SHA matched the corresponding local part. The original ZIP also remains on Google Drive.
+
+To restore the byte-identical archive on Linux/macOS, from this directory run:
+
+```sh
+cat checkpoints/JCP_R2_C_full_checkpoints_v1.zip.part* > JCP_R2_C_full_checkpoints_v1.zip
+sha256sum JCP_R2_C_full_checkpoints_v1.zip
+unzip -t JCP_R2_C_full_checkpoints_v1.zip
+```
+
+Expected SHA-256: `0bc0cd44bcf8594c9d67cdc69ae37a9fa19c7d92f0c25800f459a63e90c3db10` (on macOS, use `shasum -a 256` if needed).
+
+Paper 2 is unaffected.
