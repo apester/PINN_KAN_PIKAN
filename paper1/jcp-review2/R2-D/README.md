@@ -1,0 +1,2 @@
+# Paper 1 — R2-D preparation
+R2-C5 disposition and inverse mesh design are in the [plan](R2_C_Closure_and_R2_D_Plan_2026-12-21.md). R2-D0 executed: 36 forward evaluations; four original N80 anchor metrics independently reconciled. Run `python R2_D0_forward_preflight.py` from this archive (NumPy/SciPy); inputs and results are included. R2-D1 Colab notebook is intentionally GPU-disabled by default; only the safe disabled path and syntax were tested locally. Actual-mesh GPU parity/gradient checks are built in, but not yet executed. No inverse mesh outcomes claimed.

@@ -1,0 +1,19 @@
+% Draft addition to Paper 1; reconcile notation before integration.
+\paragraph{Finite-budget sensitivity of the classical inverse baseline.}
+At fixed spatial resolution ($N=80$) and a fixed regularization
+parameter, additional L-BFGS restarts were performed with the same
+synthetic observations and reset optimizer history. For the two additional
+noise realizations in F2 and F3, eight TV2 restarts (240 additional
+iterations each, at $\alpha=1$ and $\alpha=\sqrt{10}$) exceeded the
+prespecified practical sensitivity thresholds for objective change,
+coefficient error change, and relative reconstruction change.
+The largest discrepancy-feasible parameter within each tested pair
+remained $\alpha=1$; this does not establish invariance across the full
+parameter sweep. At $\alpha=1$, the whole-domain coefficient errors
+decreased from 10.48\% and 10.43\% to 7.82\% and 7.93\% for F2,
+and from 11.68\% and 12.59\% to 6.63\% and 7.09\% for F3.
+These unequal-budget diagnostics demonstrate that the classical
+reconstruction remains sensitive to optimization budget; they do not
+establish stationarity or a converged baseline. The original
+equal-compute comparison is retained as a finite-budget comparison,
+and no claim of superiority over a converged classical solution follows.
