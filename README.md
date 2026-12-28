@@ -1,1 +1,7 @@
-We are thesting out different versions of PINN, PiKan on the two-dimensional advection-diffusion PDE, especial the inverse problem for u and D
+# PINN, KAN and PIKAN — forward advection–diffusion experiments
+
+This fork preserves Lojaina's original notebooks for the two-dimensional advection–diffusion PDE and the subsequent corrections, recovery work, and forward-solver improvements through v7.
+
+The inverse coefficient-identification research beginning with v8, including Paper 1 experiments and JCP review evidence, is maintained separately. It is no longer part of the current working tree of this fork. The historical commit record is preserved for provenance.
+
+Original upstream repository: [Janeyy-A/PINN_KAN_PIKAN](https://github.com/Janeyy-A/PINN_KAN_PIKAN).
